@@ -49,11 +49,11 @@ public interface StringPredicates {
 
     final class Default implements StringPredicates {
         public Predicate<String> equals(final String inner) {
-            return inner::equals;
+            return outer -> Objects.equals(outer, inner);
         }
 
         public Predicate<String> equalsIgnoreCase(final String inner) {
-            return inner::equalsIgnoreCase;
+            return outer -> inner == null ? outer == null : inner.equalsIgnoreCase(outer);
         }
 
         public Predicate<String> startsWith(final String inner) {

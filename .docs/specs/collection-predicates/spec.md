@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Collection Predicates
-updated: 2026-09-01
+updated: 2026-12-06
 ---
 
 ## Purpose
@@ -54,19 +54,32 @@ include it.
   and against a 2-element list
 - **THEN** it accepts the 1-element list and rejects the 2-element list
 
-### Requirement: Collection equality follows the given collection's own equals contract
-`req~collection-predicates.equality~1`
+### Requirement: Collection equality follows the tested collection's own equals contract
+`req~collection-predicates.equality~2`
 
-`equals(inner)` returns `inner::equals` — the tested collection is passed
-into `inner`'s own `equals` method, not the other way around. Equality
-therefore follows whatever contract `inner`'s concrete type defines (e.g.
-`List.equals` requires the same order).
+`equals(inner)` delegates to `Objects.equals(outer, inner)`: two `null`
+references are equal, a `null` on one side only is unequal, and otherwise
+`inner` is passed into the tested collection's own `equals` method.
+Equality therefore follows whatever contract the tested collection's
+concrete type defines (e.g. `List.equals` requires the same order). A
+`null` argument is accepted and then matches only a `null` collection.
 
 #### Scenario: equals
 
 - **WHEN** `equals(List.of("two", "elements"))` is tested against
   `List.of("two", "elements")` and against `List.of("one element")`
 - **THEN** it accepts the identical list and rejects the different one
+
+#### Scenario: equals with a null argument matches only null
+
+- **WHEN** `equals(null)` is tested against `null` and against
+  `List.of("one element")`
+- **THEN** it accepts `null` and rejects the list
+
+#### Scenario: equals with a non-null argument rejects null
+
+- **WHEN** `equals(List.of("one element"))` is tested against `null`
+- **THEN** it rejects `null`
 
 ### Requirement: Membership can be checked for one element, all of, any of or none of a set of elements
 `req~collection-predicates.membership~1`

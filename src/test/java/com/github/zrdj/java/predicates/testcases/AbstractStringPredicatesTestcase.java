@@ -16,37 +16,63 @@ public abstract class AbstractStringPredicatesTestcase {
 
     protected abstract StringPredicates provideStringPredicates();
 
-    // [impl->req~string-predicates.case-sensitive-matching~1]
+    // [impl->req~string-predicates.case-sensitive-matching~2]
     @Test
     public void testEquals() {
         assertThat(checking.equals("one")).accepts("one").rejects("ONE", "TWO");
     }
 
-    // [impl->req~string-predicates.case-insensitive-matching~1]
+    // [impl->req~string-predicates.case-sensitive-matching~2]
+    @Test
+    public void testEqualsWithNullArgumentMatchesOnlyNull() {
+        assertThat(checking.equals(null).test(null)).isTrue();
+        assertThat(checking.equals(null).test("one")).isFalse();
+    }
+
+    // [impl->req~string-predicates.case-sensitive-matching~2]
+    @Test
+    public void testEqualsWithNonNullArgumentRejectsNull() {
+        assertThat(checking.equals("one").test(null)).isFalse();
+    }
+
+    // [impl->req~string-predicates.case-insensitive-matching~2]
     @Test
     public void testEqualsIgnoreCase() {
         assertThat(checking.equalsIgnoreCase("one")).accepts("one", "ONE").rejects("two");
     }
 
-    // [impl->req~string-predicates.case-sensitive-matching~1]
+    // [impl->req~string-predicates.case-insensitive-matching~2]
+    @Test
+    public void testEqualsIgnoreCaseWithNullArgumentMatchesOnlyNull() {
+        assertThat(checking.equalsIgnoreCase(null).test(null)).isTrue();
+        assertThat(checking.equalsIgnoreCase(null).test("one")).isFalse();
+    }
+
+    // [impl->req~string-predicates.case-insensitive-matching~2]
+    @Test
+    public void testEqualsIgnoreCaseWithNonNullArgumentRejectsNull() {
+        assertThat(checking.equalsIgnoreCase("one").test(null)).isFalse();
+    }
+
+    // [impl->req~string-predicates.case-sensitive-matching~2]
     @Test
     public void testStartsWith() {
         assertThat(checking.startsWith("one")).accepts("onetwo", "oneTWO").rejects("ONEtwo", "threefour");
     }
 
-    // [impl->req~string-predicates.case-sensitive-matching~1]
+    // [impl->req~string-predicates.case-sensitive-matching~2]
     @Test
     public void testEndsWith() {
         assertThat(checking.endsWith("two")).accepts("onetwo", "ONEtwo").rejects("oneTWO", "threefour");
     }
 
-    // [impl->req~string-predicates.case-insensitive-matching~1]
+    // [impl->req~string-predicates.case-insensitive-matching~2]
     @Test
     public void testStartsWithIgnoreCase() {
         assertThat(checking.startsWithIgnoreCase("one")).accepts("onetwo", "ONEtwo").rejects("threefour");
     }
 
-    // [impl->req~string-predicates.case-insensitive-matching~1]
+    // [impl->req~string-predicates.case-insensitive-matching~2]
     @Test
     public void testEndsWithIgnoreCase() {
         assertThat(checking.endsWithIgnoreCase("two")).accepts("onetwo", "oneTWO").rejects("threefour");
@@ -100,13 +126,13 @@ public abstract class AbstractStringPredicatesTestcase {
         assertThat(checking.isUUID()).accepts(UUID.randomUUID().toString()).rejects("isNotEmpty", "invalid", "UUID");
     }
 
-    // [impl->req~string-predicates.case-sensitive-matching~1]
+    // [impl->req~string-predicates.case-sensitive-matching~2]
     @Test
     public void testContains() {
         assertThat(checking.contains("two")).accepts("onetwothree").rejects("oneTWOthree");
     }
 
-    // [impl->req~string-predicates.case-insensitive-matching~1]
+    // [impl->req~string-predicates.case-insensitive-matching~2]
     @Test
     public void testContainsIgnoreCase() {
         assertThat(checking.containsIgnoreCase("two")).accepts("onetwothree", "oneTWOthree").rejects("one2three");

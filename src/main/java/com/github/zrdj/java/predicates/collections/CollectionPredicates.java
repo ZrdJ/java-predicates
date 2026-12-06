@@ -70,7 +70,7 @@ public interface CollectionPredicates {
 
         @Override
         public <T> Predicate<Collection<T>> equals(Collection<T> inner) {
-            return inner::equals;
+            return outer -> Objects.equals(outer, inner);
         }
 
         @Override
