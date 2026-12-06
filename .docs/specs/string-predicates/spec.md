@@ -1,7 +1,7 @@
 ---
 type: spec
 title: String Predicates
-updated: 2026-09-01
+updated: 2026-12-06
 ---
 
 ## Purpose
@@ -14,16 +14,30 @@ writing the equivalent `String` method calls inline every time.
 ## Requirements
 
 ### Requirement: Exact, prefix, suffix and substring matching are case-sensitive
-`req~string-predicates.case-sensitive-matching~1`
+`req~string-predicates.case-sensitive-matching~2`
 
 `equals(inner)`, `startsWith(inner)`, `endsWith(inner)` and
-`contains(inner)` compare the tested text against `inner` using the
-`String` methods of the same name, without altering case.
+`contains(inner)` compare the tested text against `inner` without
+altering case. `equals(inner)` uses `Objects.equals(outer, inner)`, so it
+accepts a `null` argument and then matches only a `null` text, and a
+non-null `inner` rejects a `null` text. `startsWith`, `endsWith` and
+`contains` use the `String` methods of the same name and do not accept a
+`null` argument.
 
 #### Scenario: equals
 
 - **WHEN** `equals("one")` is tested against `"one"` and against `"ONE"`
 - **THEN** it accepts `"one"` and rejects `"ONE"`
+
+#### Scenario: equals with a null argument matches only null
+
+- **WHEN** `equals(null)` is tested against `null` and against `"one"`
+- **THEN** it accepts `null` and rejects `"one"`
+
+#### Scenario: equals with a non-null argument rejects null
+
+- **WHEN** `equals("one")` is tested against `null`
+- **THEN** it rejects `null`
 
 #### Scenario: startsWith
 
@@ -44,9 +58,11 @@ writing the equivalent `String` method calls inline every time.
 - **THEN** it accepts `"onetwothree"` and rejects `"oneTWOthree"`
 
 ### Requirement: Case-insensitive matching lowercases both sides before comparing
-`req~string-predicates.case-insensitive-matching~1`
+`req~string-predicates.case-insensitive-matching~2`
 
-`equalsIgnoreCase(inner)` delegates to `String.equalsIgnoreCase`;
+`equalsIgnoreCase(inner)` delegates to `String.equalsIgnoreCase` on
+`inner`; a `null` argument is accepted and then matches only a `null`
+text, and a non-null `inner` rejects a `null` text;
 `startsWithIgnoreCase(inner)`, `endsWithIgnoreCase(inner)` and
 `containsIgnoreCase(inner)` instead call `toLowerCase()` on both the
 tested text and `inner` before delegating to the case-sensitive check.
@@ -55,6 +71,17 @@ tested text and `inner` before delegating to the case-sensitive check.
 
 - **WHEN** `equalsIgnoreCase("one")` is tested against `"ONE"`
 - **THEN** it accepts `"ONE"`
+
+#### Scenario: equalsIgnoreCase with a null argument matches only null
+
+- **WHEN** `equalsIgnoreCase(null)` is tested against `null` and against
+  `"one"`
+- **THEN** it accepts `null` and rejects `"one"`
+
+#### Scenario: equalsIgnoreCase with a non-null argument rejects null
+
+- **WHEN** `equalsIgnoreCase("one")` is tested against `null`
+- **THEN** it rejects `null`
 
 #### Scenario: startsWithIgnoreCase
 

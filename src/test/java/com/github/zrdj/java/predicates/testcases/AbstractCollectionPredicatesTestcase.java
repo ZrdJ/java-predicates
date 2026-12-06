@@ -58,12 +58,27 @@ public abstract class AbstractCollectionPredicatesTestcase {
         assertThat(checking.hasSizeEqualOrLessThan(1)).accepts(emptyList, listWithOneElement).rejects(listWithTwoElements);
     }
 
-    // [impl->req~collection-predicates.equality~1]
+    // [impl->req~collection-predicates.equality~2]
     @Test
     public void testEquals() {
         final List<String> listWithTwoElements = List.of("two", "elements");
         final List<String> listWithOneElement = List.of("one element");
         assertThat(checking.equals(listWithTwoElements)).accepts(listWithTwoElements).rejects(listWithOneElement);
+    }
+
+    // [impl->req~collection-predicates.equality~2]
+    @Test
+    public void testEqualsWithNullArgumentMatchesOnlyNull() {
+        final List<String> listWithOneElement = List.of("one element");
+        assertThat(checking.<String>equals(null).test(null)).isTrue();
+        assertThat(checking.<String>equals(null).test(listWithOneElement)).isFalse();
+    }
+
+    // [impl->req~collection-predicates.equality~2]
+    @Test
+    public void testEqualsWithNonNullArgumentRejectsNull() {
+        final List<String> listWithOneElement = List.of("one element");
+        assertThat(checking.equals(listWithOneElement).test(null)).isFalse();
     }
 
     // [impl->req~collection-predicates.membership~1]
